@@ -378,7 +378,10 @@ body:has(.mmenu[open]) .wa-yuz{display:none}body:has(.mmenu[open]){overflow:hidd
 }
 
 /* Esnaf Adisyon sayfası: üç ekran kendiliğinden döner; alttaki düğmeyle biri seçilir */
-.lap.ad .ekr{position:relative}
+.lap.ad .ekr{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:8px 8px 0 0}
+.lap.ad .ekr .s{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;min-height:0}
+.lap.ad .ekr .yan,.lap.ad .ekr .pan{min-height:0;overflow:hidden}
+@media (max-width:640px){.lap.ad .ekr .yan span{padding-top:1px;padding-bottom:1px}}
 .lap.ad .ekr .s1,.lap.ad .ekr .s2{position:absolute;inset:0}
 .lap.ad .ekr .s{animation:adDon 18s infinite}
 .lap.ad .ekr .s1{animation-delay:-12s}
