@@ -63,3 +63,7 @@ body:has(.mmenu[open]){overflow:hidden}body:has(.mmenu[open]) .wa-yuz{display:no
 .tu .lg .ik{padding:0!important;margin:0;width:18px;height:18px}
 /* uzun satır telefon çiziminin kenarından taşmasın */
 .tel .ls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tel .ls span{min-width:0;overflow:hidden;letter-spacing:-.02em;gap:4px!important}
+
+/* 28.12 · program ekranı resimleri (/ekran/*.webp) cihaz çerçevesinin içini doldurur */
+.lap .e .s.res,.mt .ic.res,.tel .ekr.res{display:block;padding:0;background:#fdfaf4}
+.res>img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0;border-radius:0}
