@@ -10,6 +10,7 @@
 // Kutu yanına düğme: <input data-kamera> (sonradan açılan pencerelerdeki kutular da kendiliğinden bağlanır).
 // data-kamera="enter" ise okununca Enter'a basılmış gibi davranır (satış, mal alışı, sayım kutuları).
 // İZİN BİR KEZ (23.12): izni hatırlamayan telefonda (iPhone) düğme fotoğraf ekranını açar (kameraFoto): izin hiç sorulmaz, art arda ürün okutulur; isteyen "Canlı kamera"ya geçer.
+// data-kamera-liste: okunanlar önce "Okutulanlar" listesine gelir (okutulan.js), onaylanınca satılır.
 // data-kamera-surekli: canlı kamera okuduktan sonra kapanmaz, sıradaki ürünü bekler (Bitti ile kapanır; program pencere açarsa kapanır).
 (function () {
   const dokunmatik = () => matchMedia("(pointer:coarse)").matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
@@ -237,7 +238,7 @@
       // cevap yazmayan kutu: program kodu kutudan aldıysa ürünün adı (listede varsa), almadıysa ürün yok demektir
       cevapsiz: (kod, alindi) => { const o = L.find(q => !q.yazi && q.kod === kod); if (!o) return; if (!alindi) { o.hata = true; o.yazi = "Ürün bulunamadı: " + kod; } else o.yazi = urunAdi(kod); ciz(); if (haber && o.yazi) haber(o); },
       // okutma sayfası: cevap sırayla değil NUMARASIYLA yazılır (28.12: kayıtsız barkod cevapsız kalınca adlar bir sıra kayıyordu)
-      cevap: (no, kod, yazi, hata) => { const o = L.find(q => q.kod === kod && (no ? q.no === no : !q.yazi)); if (o) { o.yazi = String(yazi).slice(0, 90); o.hata = !!hata; ciz(); } }};
+      cevap: (no, kod, yazi, hata) => { const o = L.find(q => q.kod === kod && (no ? q.no === no : !q.yazi)); if (o) { o.yazi = String(yazi).slice(0, 90); o.hata = !!hata; ciz(); if (haber) haber(o); } }};
   }
 
   // Canlı kamerayı açar. kodGeldi(kod) her okumada çağrılır; surekli değilse ilk okumada kapanır.
@@ -455,7 +456,7 @@ ${adim.map(([a, b], i) => `<div style="display:flex;align-items:center;gap:12px;
   const OKUT = "https://esnafailesi.com.tr/okut/";
   let okutBirak = null;
   // Dokunma olayının içinden çağrılmalı. Açılamazsa false; açılıp bağlanamadan dönülürse olmadi() bir kez çağrılır.
-  function okutSayfasi(kodGeldi, surekli, olmadi) {
+  function okutSayfasi(kodGeldi, surekli, olmadi, bitince) {          // bitince: okutma listesi olan kutuda (data-kamera-liste) programa dönülünce
     if (okutBirak) okutBirak(true);
     if (navigator.onLine === false) return false;
     let w = null;
@@ -465,9 +466,9 @@ ${adim.map(([a, b], i) => `<div style="display:flex;align-items:center;gap:12px;
     // Programın cevabı (ürün adı / "Ürün bulunamadı") canlı ekrandakiyle aynı yerden okunur, satır numarasıyla okutma sayfasına gider; eklenemeyenler dönünce programda da söylenir.
     const yok = [], liste = okunanlar(document.createElement("div"), o => { if (o.hata) yok.push(o.kod); try { w.postMessage({esnafOkut: "ad", no: o.no, kod: o.kod, ad: o.yazi, hata: !!o.hata}, kok); } catch (e) { /* kapandı */ } });
     const benim = {kapat: () => birak(true), liste}; if (acik) acik.kapat(); acik = benim;
-    const son = () => { liste.bitir(); if (acik === benim) acik = null; if (yok.length && window.toast) toast("Eklenemeyen barkod: " + [...new Set(yok)].join(", "), true); };
-    const birak = kapat => { clearTimeout(saat); setTimeout(son, alinan.size ? 900 + 450 * alinan.size : 0); window.removeEventListener("message", mesaj); document.removeEventListener("visibilitychange", dondu); window.removeEventListener("focus", dondu);
-      if (okutBirak === birak) okutBirak = null; if (kapat) try { w.close(); } catch (e) { /* kapandı */ } };
+    const son = () => { liste.bitir(); if (acik === benim) acik = null; if (yok.length && !bitince && window.toast) toast("Eklenemeyen barkod: " + [...new Set(yok)].join(", "), true); };
+    const birak = kapat => { clearTimeout(saat); setTimeout(son, !alinan.size ? 0 : bitince ? 400 : 900 + 450 * alinan.size); window.removeEventListener("message", mesaj); document.removeEventListener("visibilitychange", dondu); window.removeEventListener("focus", dondu);
+      if (okutBirak === birak) okutBirak = null; if (kapat) try { w.close(); } catch (e) { /* kapandı */ } if (bitince && alinan.size) bitince(); };
     const al = (no, kod) => { kod = String(kod || "").trim(); if (!kod || kod.length > 200 || alinan.has(no)) return; alinan.add(no); liste.ekle(kod); kodGeldi(kod); };
     const mesaj = e => {
       const m = e.data; if (e.origin !== kok || e.source !== w || !m || !m.esnafOkut) return;
@@ -475,7 +476,7 @@ ${adim.map(([a, b], i) => `<div style="display:flex;align-items:center;gap:12px;
       if (m.esnafOkut === "kod") al(m.no, m.kod);
       if (m.esnafOkut === "bitti") { (m.kodlar || []).forEach((k, i) => al(i + 1, k)); birak(true); }          // arka plandayken kaçan olduysa tamamlanır
     };
-    const dondu = () => { if (document.visibilityState === "hidden") return; clearTimeout(saat); saat = setTimeout(() => { if (!hazir && document.visibilityState !== "hidden" && okutBirak === birak) { birak(true); olmadi(); } }, 1200); };
+    const dondu = () => { if (document.visibilityState === "hidden") return; clearTimeout(saat); saat = setTimeout(() => { if (!hazir && document.visibilityState !== "hidden" && okutBirak === birak) { birak(true); olmadi(); } else if (hazir && bitince && alinan.size && document.visibilityState !== "hidden" && okutBirak === birak) { if (w.closed) birak(false); bitince(); } }, 1200); };          // sekmeyi kendisi kapattı ya da programa elle döndü
     window.addEventListener("message", mesaj); okutBirak = birak;
     setTimeout(() => { if (okutBirak === birak) { document.addEventListener("visibilitychange", dondu); window.addEventListener("focus", dondu); } }, 800);
     return true;
@@ -511,20 +512,24 @@ ${adim.map(([a, b], i) => `<div style="display:flex;align-items:center;gap:12px;
       e.preventDefault();
       // 26.12: güvenli adreste (https) her telefonda doğrudan canlı kamera açılır ve kendiliğinden okur; fotoğraf seçici kendiliğinden açılmaz.
       // Fotoğraf çek ve Elle yaz canlı ekranda yedek düğmedir. İzin verilmez ya da kamera açılmazsa uyarı + Fotoğraf çek + Elle yaz ekranı. http adreste canlı ekran okutma sayfasında açılır (28.12).
-      const surekli = el.hasAttribute("data-kamera-surekli"), okundu = kod => sirayaKoy(kod), elle = () => el.focus();
+      const surekli = el.hasAttribute("data-kamera-surekli"), elle = () => el.focus();
+      // OKUTULANLAR (28.12): kutuda data-kamera-liste varsa okunanlar satışa hemen yazılmaz; okutma bitince okutulan.js listesi açılır, onayla satışa alınır.
+      const liste = el.dataset.kameraListe !== undefined && window.Okutulan && Okutulan.hazir() ? window.Okutulan : null;
+      const okundu = liste ? kod => liste.oku(kod).then(r => { if (acik && acik.liste) acik.liste.cevap(0, kod, r.yazi, r.hata); }) : kod => sirayaKoy(kod);
+      const izle = () => { if (!liste) return; let yok = 0; const z = setInterval(() => { if (acik) { yok = 0; return; } if (++yok > 2) { clearInterval(z); liste.goster(); } }, 120); };
       if (canliOlur()) {
         const notu = n => n === "izin" ? "Kamera izni verilmedi. Fotoğraf çekerek okutabilir ya da elle yazabilirsiniz. Canlı okuma için tarayıcı ayarlarından kamera iznini açın."
           : "Canlı kamera açılamadı. Fotoğraf çekerek okutabilir ya da elle yazabilirsiniz.";
-        const fotoAc = (hemen, not) => fotoEkrani(okundu, {surekli, hemen, not, elle, canliAc: async () => {
+        const fotoAc = (hemen, not) => { fotoEkrani(okundu, {surekli, hemen, not, elle, canliAc: async () => {
           const c = await canli(okundu, surekli, () => fotoAc(), elle);
-          if (c.durum !== "acildi") fotoAc(false, notu(c.neden));
-        }});
+          if (c.durum !== "acildi") fotoAc(false, notu(c.neden)); else izle();
+        }}); izle(); };
         const r = await canli(okundu, surekli, () => fotoAc(), elle);
-        if (r.durum === "acildi") return;
+        if (r.durum === "acildi") return izle();
         return fotoAc(false, notu(r.neden));          // fotoğraf seçici açılmaz: kullanıcı Fotoğraf çek'e basarsa açılır
       }
-      const fotoAc = (hemen, not) => fotoEkrani(okundu, {surekli, hemen, not, elle, canliAc: sayfa});
-      const sayfa = () => { if (!okutSayfasi(okundu, surekli, () => fotoAc(false, "Canlı okutma için telefonda internet olmalı. Fotoğraf çekerek okutabilir ya da elle yazabilirsiniz."))) fotoAc(true); };
+      const fotoAc = (hemen, not) => { fotoEkrani(okundu, {surekli, hemen, not, elle, canliAc: sayfa}); izle(); };
+      const sayfa = () => { if (!okutSayfasi(okundu, surekli, () => fotoAc(false, "Canlı okutma için telefonda internet olmalı. Fotoğraf çekerek okutabilir ya da elle yazabilirsiniz."), liste ? () => liste.goster() : null)) fotoAc(true); };
       sayfa();
     };
     const sar = document.createElement("span"); sar.className = "kameraSar";
