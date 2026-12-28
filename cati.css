@@ -67,3 +67,24 @@ body:has(.mmenu[open]){overflow:hidden}body:has(.mmenu[open]) .wa-yuz{display:no
 /* 28.12 · program ekranı resimleri (/ekran/*.webp) cihaz çerçevesinin içini doldurur */
 .lap .e .s.res,.mt .ic.res,.tel .ekr.res{display:block;padding:0;background:#fdfaf4}
 .res>img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0;border-radius:0}
+/* 28.12 "Özellikleri ekranda görün": program sayfalarındaki temsilî ekranlar (xphone-satis taslak/temsili-ekran) */
+.ek-ic{padding:64px 0;background:#fffdf8}
+.ek-ic .ek-bs{text-align:center;margin:0 auto 34px;max-width:760px}
+.ek-ic .ek-bs h2{font-size:34px;line-height:1.2;color:#0f2547;margin:0 0 10px}
+.ek-ic .ek-bs p{font-size:16.5px;line-height:1.5;color:#5f594e;margin:0}
+.ek-ic .ek-iz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 30px;align-items:start}
+.ek-ic.ek-dik .ek-iz{grid-template-columns:repeat(4,minmax(0,1fr));gap:38px 22px}
+.ek-ic h3{font-size:20px;line-height:1.3;color:#0f2547;margin:15px 0 5px}
+.ek-ic .ek-ek>p{font-size:15.5px;line-height:1.5;color:#5f594e;margin:0}
+.ek-ic.ek-dik .ek-ek{text-align:center}
+.ek-ic .ek-b{display:block;cursor:zoom-in}
+.ek-ic .ek-b img{display:block;width:100%;height:auto}
+.ek-ic .ek-tc{background:#fff;border:1px solid #f0dcb8;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(138,90,6,.14)}
+.ek-ic .ek-tc .u{height:26px;background:#fbf3e4;display:flex;align-items:center;gap:5px;padding:0 11px}
+.ek-ic .ek-tc .u i{width:9px;height:9px;border-radius:50%;background:#f0dcb8}
+.ek-ic .ek-tc .u span{display:none}
+.ek-ic .ek-tel{background:#2b2a2c;border-radius:32px;padding:8px;box-shadow:0 20px 40px rgba(138,90,6,.26);max-width:264px;margin:0 auto}
+.ek-ic .ek-tel:before{content:none}
+.ek-ic .ek-tel img{border-radius:25px}
+@media(max-width:980px){.ek-ic.ek-dik .ek-iz{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.ek-ic{padding:44px 0}.ek-ic .ek-iz{grid-template-columns:minmax(0,1fr);gap:32px}.ek-ic .ek-bs h2{font-size:27px}.ek-ic.ek-dik .ek-iz{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}.ek-ic .ek-tel{border-radius:23px;padding:5px}.ek-ic .ek-tel img{border-radius:18px}.ek-ic.ek-dik h3{font-size:16.5px}.ek-ic.ek-dik .ek-ek>p{font-size:14px}}
