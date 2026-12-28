@@ -217,9 +217,9 @@
   // program okutma ekranını bilmez, ona özel ek gerekmez. Cevap yazmayan kutuda numara "okundu" diye kalır.
   const urunAdi = kod => { try { const u = ((S.menu && S.menu.products) || S.products || []).find(q => q.barcode === kod); return u ? u.name : ""; } catch (e) { return ""; } };
   const CEVAP = "#toast,.toast,.scanmsg,[id$=Msg],.dkUy,[data-kamera-mesaj]";
-  function okunanlar(kutu) {
+  function okunanlar(kutu, haber) {                          // haber(o): satırın cevabı belli olunca (okutma sayfasına bildirilir)
     const L = [], son = new Map(); let sayi = 0;
-    const ciz = () => { kutu.style.display = L.length ? "grid" : "none"; kutu.replaceChildren(...L.slice(-4).map(o => { const e = document.createElement("div"); e.className = "km-sat" + (o.hata ? " hata" : ""); e.innerHTML = o.hata ? SIMGE.uyari : SIMGE.tamam;
+    const ciz = () => { kutu.style.display = L.length ? "grid" : "none"; kutu.replaceChildren(...L.slice(-4).map(o => { const e = document.createElement("div"); e.className = "km-sat" + (o.hata ? " hata" : o.yazi ? "" : " bekle"); e.innerHTML = o.hata ? SIMGE.uyari : SIMGE.tamam;
       const t = document.createElement("span"); t.textContent = `${o.no}. ${o.yazi || o.kod}`; e.appendChild(t); return e; })); };
     const goz = new MutationObserver(ms => {
       const el = new Set(); ms.forEach(m => { const e = (m.target.nodeType === 1 ? m.target : m.target.parentElement); const c = e && e.closest(CEVAP); if (c && !kutu.contains(c)) el.add(c); });
@@ -229,13 +229,15 @@
         // aynı yazı hemen ardından yeniden değişirse (✔ işareti çizgi simgeye çevrilince) yeni cevap değildir
         const sade = y.replace(/^[✔✖✓\s]+/, ""), e = son.get(c), t = performance.now(); son.set(c, [sade, t]); if (e && e[0] === sade && t - e[1] < 400) continue;
         o.hata = /err|hata/.test(c.className) || /✖|bulunamadı|okunamadı/i.test(y);
-        o.yazi = y.replace(/^[✔✖✓\s]+/, "").replace(/^Eklendi: /, "").replace(/ · eklenemeyen .*$/, "").replace(/\+ Ürün olarak ekle$/, "").trim().slice(0, 90); ciz();
+        o.yazi = y.replace(/^[✔✖✓\s]+/, "").replace(/^Eklendi: /, "").replace(/ · eklenemeyen .*$/, "").replace(/\+ Ürün olarak ekle$/, "").trim().slice(0, 90); ciz(); if (haber) haber(o);
       }
     });
     goz.observe(document.body, {childList: true, subtree: true, characterData: true});
     return {ekle: kod => { L.push({no: ++sayi, kod}); ciz(); }, bitir: () => goz.disconnect(), sayi: () => sayi,
       // cevap yazmayan kutu: program kodu kutudan aldıysa ürünün adı (listede varsa), almadıysa ürün yok demektir
-      cevapsiz: (kod, alindi) => { const o = L.find(q => !q.yazi && q.kod === kod); if (!o) return; if (!alindi) { o.hata = true; o.yazi = "Ürün bulunamadı: " + kod; } else o.yazi = urunAdi(kod); ciz(); }};
+      cevapsiz: (kod, alindi) => { const o = L.find(q => !q.yazi && q.kod === kod); if (!o) return; if (!alindi) { o.hata = true; o.yazi = "Ürün bulunamadı: " + kod; } else o.yazi = urunAdi(kod); ciz(); if (haber && o.yazi) haber(o); },
+      // okutma sayfası: cevap sırayla değil NUMARASIYLA yazılır (28.12: kayıtsız barkod cevapsız kalınca adlar bir sıra kayıyordu)
+      cevap: (no, kod, yazi, hata) => { const o = L.find(q => q.kod === kod && (no ? q.no === no : !q.yazi)); if (o) { o.yazi = String(yazi).slice(0, 90); o.hata = !!hata; ciz(); } }};
   }
 
   // Canlı kamerayı açar. kodGeldi(kod) her okumada çağrılır; surekli değilse ilk okumada kapanır.
@@ -410,6 +412,7 @@ ${adim.map(([a, b], i) => `<div style="display:flex;align-items:center;gap:12px;
     const r = new Z.MultiFormatReader(); r.setHints(hints); return r;
   }
   window.kameraCanli = canli;
+  window.kameraCevap = (no, kod, yazi, hata) => { if (acik && acik.liste) acik.liste.cevap(no, kod, yazi, hata); };
 
   // FOTOĞRAFLA OKUTMA EKRANI (23.12; 26.12'den beri yalnız kullanıcı "Fotoğraf çek"e basınca ya da canlı kamera açılmayınca): dokununca telefonun kendi kamerası açılır, site izni gerekmez.
   // kodGeldi(kod) her okumada; surekli: ekran açık kalır, "Sıradaki ürün" ile devam edilir. canliAc verilirse "Canlı kamera", elle verilirse "Elle yaz" düğmesi çıkar.
@@ -459,10 +462,13 @@ ${adim.map(([a, b], i) => `<div style="display:flex;align-items:center;gap:12px;
     try { w = window.open(OKUT + "?k=" + encodeURIComponent(location.origin) + (surekli ? "&s=1" : ""), "_blank"); } catch (e) { /* engellendi */ }
     if (!w) return false;
     const alinan = new Set(), kok = new URL(OKUT).origin; let hazir = false, saat = 0;
-    const birak = kapat => { clearTimeout(saat); window.removeEventListener("message", mesaj); document.removeEventListener("visibilitychange", dondu); window.removeEventListener("focus", dondu);
+    // Programın cevabı (ürün adı / "Ürün bulunamadı") canlı ekrandakiyle aynı yerden okunur, satır numarasıyla okutma sayfasına gider; eklenemeyenler dönünce programda da söylenir.
+    const yok = [], liste = okunanlar(document.createElement("div"), o => { if (o.hata) yok.push(o.kod); try { w.postMessage({esnafOkut: "ad", no: o.no, kod: o.kod, ad: o.yazi, hata: !!o.hata}, kok); } catch (e) { /* kapandı */ } });
+    const benim = {kapat: () => birak(true), liste}; if (acik) acik.kapat(); acik = benim;
+    const son = () => { liste.bitir(); if (acik === benim) acik = null; if (yok.length && window.toast) toast("Eklenemeyen barkod: " + [...new Set(yok)].join(", "), true); };
+    const birak = kapat => { clearTimeout(saat); setTimeout(son, alinan.size ? 900 + 450 * alinan.size : 0); window.removeEventListener("message", mesaj); document.removeEventListener("visibilitychange", dondu); window.removeEventListener("focus", dondu);
       if (okutBirak === birak) okutBirak = null; if (kapat) try { w.close(); } catch (e) { /* kapandı */ } };
-    const al = (no, kod) => { kod = String(kod || "").trim(); if (!kod || kod.length > 200 || alinan.has(no)) return; alinan.add(no); kodGeldi(kod);
-      const ad = urunAdi(kod); if (ad) try { w.postMessage({esnafOkut: "ad", kod, ad}, kok); } catch (e) { /* kapandı */ } };
+    const al = (no, kod) => { kod = String(kod || "").trim(); if (!kod || kod.length > 200 || alinan.has(no)) return; alinan.add(no); liste.ekle(kod); kodGeldi(kod); };
     const mesaj = e => {
       const m = e.data; if (e.origin !== kok || e.source !== w || !m || !m.esnafOkut) return;
       hazir = true;

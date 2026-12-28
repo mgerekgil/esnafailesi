@@ -6,10 +6,9 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:#15120d;color:#fff;font:16px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
 main{max-width:360px;width:100%}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 18px;color:#d6ccba}
 main button{font:inherit;font-weight:700;display:block;width:100%;min-height:54px;margin-top:10px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}main button.y{background:#e8a317;border-color:#e8a317;color:#15120d}
-[hidden]{display:none!important}#toast{position:absolute;left:-9999px}
+[hidden]{display:none!important}.km-sat.bekle{background:#5b5140}
 </style></head><body>
 <main><h1 id="b">Kamera açılıyor</h1><p id="a">Telefon sorarsa kameraya izin verin.</p><button class="y" id="devam" hidden>Okutmaya devam et</button><button id="don" hidden>Programa dön</button></main>
-<div id="toast" aria-hidden="true"></div>
 <script src="zxing.min.js"></script><script src="kamera.js"></script>
 <script>
 "use strict";
@@ -18,23 +17,23 @@ main button{font:inherit;font-weight:700;display:block;width:100%;min-height:54p
   const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), surekli = q.get("s") === "1";
   // Yalnız dükkân içi adresler: 10.x, 172.16-31.x, 192.168.x, 169.254.x, 100.64-127.x (Tailscale), .local
   const yerel = /^http:\/\/(10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|169\.254(\.\d{1,3}){2}|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])(\.\d{1,3}){2}|[a-z0-9-]+(\.local)?)(:\d{1,5})?$/i;
-  const kim = q.get("k") || "", acan = window.opener, kodlar = []; let gizlendi = false, bitti = false, bak = 0;
+  const kim = q.get("k") || "", acan = window.opener, kodlar = []; let gizlendi = false, bitti = false, bak = 0, taban = 0;          // taban: açık ekranın ilk satırından önce okunanlar
   const yaz = (b, a, devam, don) => { $("b").textContent = b; $("a").textContent = a; $("devam").hidden = !devam; $("don").hidden = !don; };
   if (!acan || !yerel.test(kim)) return yaz("Barkod okutma", "Bu sayfa Esnaf programındaki barkod düğmesiyle açılır.", false, false);
   const yolla = m => { try { acan.postMessage(m, kim); } catch (e) { /* program kapandı */ } };
   const bitir = () => { if (bitti) return; bitti = true; clearInterval(bak); yolla({esnafOkut: "bitti", kodlar});
     yaz(kodlar.length ? kodlar.length + " barkod okundu" : "Okutma bitti", "Bu sekmeyi kapatıp programa dönün.", false, true); setTimeout(() => window.close(), 150); };
   const geldi = kod => { kodlar.push(kod); yolla({esnafOkut: "kod", no: kodlar.length, kod}); if (!surekli) setTimeout(bitir, 250); };
-  const foto = (hemen, not) => window.kameraFoto(geldi, {surekli, hemen, not, elle: bitir, canliAc: ac});
+  const foto = (hemen, not) => { taban = kodlar.length; window.kameraFoto(geldi, {surekli, hemen, not, elle: bitir, canliAc: ac}); };
   async function ac() {
-    gizlendi = false; clearInterval(bak); yaz("Kamera açılıyor", "Telefon sorarsa kameraya izin verin.", false, false);
+    gizlendi = false; taban = kodlar.length; clearInterval(bak); yaz("Kamera açılıyor", "Telefon sorarsa kameraya izin verin.", false, false);
     const r = await window.kameraCanli(geldi, surekli, () => foto(), bitir);
     if (r.durum !== "acildi") foto(false, r.neden === "izin" ? "Kamera izni verilmedi. Fotoğraf çekerek okutabilirsiniz." : "Canlı kamera açılamadı. Fotoğraf çekerek okutabilirsiniz.");
     let yok = 0;                      // okutma ekranı kapandı: Bitti'ye basıldıysa programa dön; telefon başka uygulamaya geçtiyse devam düğmesi
     bak = setInterval(() => { if (document.querySelector("#kmOv,#kmFo")) { yok = 0; return; } if (document.visibilityState === "hidden" || gizlendi) { clearInterval(bak); return yaz("Okutma durdu", kodlar.length ? kodlar.length + " barkod okundu." : "Kaldığınız yerden devam edebilirsiniz.", true, true); } if (++yok > 2) bitir(); }, 120);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && !document.querySelector("#kmFo")) gizlendi = true; });
-  window.addEventListener("message", e => { if (e.source === acan && e.origin === kim && e.data && e.data.esnafOkut === "ad") $("toast").textContent = String(e.data.ad).slice(0, 90); });
+  window.addEventListener("message", e => { if (e.source === acan && e.origin === kim && e.data && e.data.esnafOkut === "ad") window.kameraCevap(e.data.no ? e.data.no - taban : 0, String(e.data.kod), String(e.data.ad), e.data.hata); });
   $("devam").onclick = ac; $("don").onclick = () => { bitti = false; bitir(); };
   yolla({esnafOkut: "hazir"}); ac();
 })();
