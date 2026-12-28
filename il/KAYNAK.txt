@@ -1,0 +1,2 @@
+İl mesafe paketleri (Esnaf Defteri 2.32.0, Esnaf Adisyon 1.42.0 indirir).
+Harita verisi: (c) OpenStreetMap katkıcıları, ODbL 1.0. Yol hesabı: OSRM. Dosya adı içeriğin özetini taşır; eski dosya silinmez.
