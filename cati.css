@@ -1,0 +1,65 @@
+/* SİTE ÇATISI (28.12): 16 sayfanın ortak renkleri, cihaz çizimlerinin görünüşü, "temsilî görsel" kutusu ve ek sayfaların üst / alt bandı.
+   Ölçü: xphone-satis havuz/iskelet/web/renk.css. Ton değişecekse burada değişir. Her sayfanın kendi stilinden SONRA yüklenir.
+   Çizimler programların bugünkü görünüşüdür: beyaz menü, sarı seçili satır, turuncu simge. */
+:root{--soluk:#5f594e}
+
+/* --- dizüstü çizimi --- */
+.lap .s,.mon .s{background:#fdfaf4}
+.yan,.lap.ad .yan{background:#fff;color:#5f594e;border-right:1px solid #efe4d0}
+.yan b{color:#0f2547}.yan span.on,.lap.ad .yan span.on{background:#f5b440;color:#0f2547}
+.tel,.mon .e{background:#2b2a2c}
+/* --- küçük telefon çizimi (ana sayfa) --- */
+.mt .ic{background:linear-gradient(#f5b440 0 16px,#fdfaf4 0)}
+.mt .bt{color:#0f2547;border-bottom-color:#c98a1e}.mt .bt small{opacity:.85}.mt .bt i{background:#fff}
+.mt .bn{color:#0f2547}.mt .bn em{color:#0f2547}
+.mt .pl i{color:#0f2547}
+/* --- telefon ve tablet çizimi (web programları) --- */
+.tel,.tablet{--lac:#0f2547;--yazi:#0f2547;--soluk:#5f594e;--amb:#f39314;--amb2:#c98a1e;--cizgi:#efe4d0;--zemin:#fdfaf4}
+.tel .ekr,.tekr{background:#fdfaf4}
+.tu{background:#f5b440;color:#0f2547}.tu small{color:#3d2f0c}.tu .lg{border-color:#fff}.tu .lg .ik{color:#c98a1e!important}
+.nav .s .ik{background:#f5b440;color:#0f2547}
+.hz .ik,.kb.sat .ik,.tk1 .ik{color:#c98a1e}.hz .a,.tk3 .h{background:#fdf3e0}.hz .a .ik{color:#f39314}.tk3 .h b{color:#8a5a06}
+.tyan{background:#fff;color:#5f594e;border-right:1px solid #efe4d0}.tlg{color:#0f2547}.tyan .s{background:#f5b440;color:#0f2547}
+.hal{background:conic-gradient(#f39314 0 44%,#8a5a06 0 70%,#f5b440 0 88%,#d9c7a3 0)}
+.dn li:nth-child(1) i{background:#f39314!important}.dn li:nth-child(2) i{background:#8a5a06!important}.dn li:nth-child(3) i{background:#f5b440!important}.dn li:nth-child(4) i{background:#d9c7a3!important}
+.cb i{background:linear-gradient(180deg,#f8bb4c,#f3a52c)}
+.plaka i{color:#0f2547}
+
+/* --- temsilî görsel kutusu (12 program sayfasında aynı) --- */
+.temsil{padding:26px 20px 30px;background:#fff}
+.temsil p{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:center;background:#fff8e1;border:1px solid #f1d27a;border-radius:14px;padding:13px 18px;color:#3d3a2e;font-size:14.5px;line-height:1.45;text-align:left}
+.temsil svg{width:22px;height:22px;flex:none;color:#c98a1e}
+
+/* --- ek sayfalar (gizlilik, yorum kuralları, eklenti gizliliği) --- */
+.ek-sayfa{--lac:#0f2547;--lac2:#0f2547;--amb:#f39314;--zemin:#fef9f0;--cizgi:#f0e6d3;background:#fef9f0}
+.ek-sayfa header{background:#fff;color:#0f2547;overflow:visible;position:sticky;top:0;z-index:20;border-bottom:1px solid #f0e6d3}.ek-sayfa header::after{display:none}
+.ek-sayfa header .k{max-width:1240px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px}
+.ek-sayfa .logo{gap:11px;letter-spacing:0}.ek-sayfa .logo b{display:block;line-height:1.1}.ek-sayfa .logo small{display:block;color:#8a5a06;margin-top:5px;line-height:1.1;white-space:nowrap}
+.ek-sayfa .ust nav{display:flex;gap:26px;font-size:15px;font-weight:600;white-space:nowrap}.ek-sayfa .dg{display:flex;gap:8px;align-items:center}
+.ek-sayfa .btn{border-radius:12px;padding:12px 18px;font-size:15px;border:1.5px solid transparent;white-space:nowrap}.ek-sayfa .btn.ince{border-color:#e6d3ae;background:#fff}.ek-sayfa .btn.amb{color:#0f2547;box-shadow:0 8px 20px rgba(243,147,20,.24)}
+.ek-sayfa svg.si{width:1.1em;height:1.1em;flex:none}
+.ek-bas{background:radial-gradient(900px 420px at 86% 20%,#fbe6bd 0,transparent 65%),linear-gradient(180deg,#fffaf0,#fdf4e4);color:#0f2547;padding:38px 0 34px}.ek-bas h1{font-size:34px;margin:0 0 10px}.ek-bas p{color:#5f594e;margin:0}
+.ek-sayfa footer{background:#fff;color:#5f594e;border-top:10px solid #c98a1e;border-image:linear-gradient(90deg,#c98a1e,#ffd787 50%,#c98a1e) 1}.ek-sayfa footer b,.ek-sayfa footer a{color:#0f2547}.ek-sayfa footer b small{color:#8a5a06;font-weight:600}
+.ek-sayfa .mmenu{display:none}.ek-sayfa .mmenu summary{list-style:none;width:44px;height:44px;border-radius:12px;border:1.5px solid #e6d3ae;display:grid;place-items:center;cursor:pointer;background:#fff}.ek-sayfa .mmenu summary::-webkit-details-marker{display:none}.ek-sayfa .mmenu summary svg.si{width:22px;height:22px}
+.ek-sayfa .mmenu .ac,.ek-sayfa .mmenu[open] .kp{display:none}.ek-sayfa .mmenu[open] .ac{display:block}
+.ek-sayfa .mmp{position:fixed;left:0;right:0;top:var(--ust-h,69px);bottom:0;background:#fff;padding:14px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:8px;align-content:start;overflow-y:auto;border-top:1px solid #f0e6d3;z-index:40}
+.ek-sayfa .mmp a{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#fef9f0;font-weight:700;font-size:16px}.ek-sayfa .mmp svg.si{width:20px;height:20px;color:#c98a1e}.ek-sayfa .mmp .ok{all:unset;margin-left:auto;color:#8a5a06}.ek-sayfa .mmp .ok::after{content:none}
+.ek-sayfa .iki2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.ek-sayfa .iki2 a{justify-content:center}.ek-sayfa .iki2 a.w{background:#157f3c;color:#fff}.ek-sayfa .iki2 a.w svg.si{color:#fff}.ek-sayfa .iki2 a.b{background:#f39314;color:#0f2547}.ek-sayfa .iki2 a.b svg.si{color:#0f2547}
+@media (max-width:1240px){.ek-sayfa .ust nav{gap:14px;font-size:14px}.ek-sayfa .dg .btn{padding:11px 12px;font-size:14px}}
+@media (max-width:1100px){.ek-sayfa .ust nav{display:none}.ek-sayfa .mmenu{display:block}}
+@media (max-width:640px){.ek-sayfa .bt-uzun,.ek-sayfa .dg .btn.ince{display:none}.ek-sayfa header .k{min-height:60px}.ek-sayfa .mmp{top:var(--ust-h,61px)}.ek-bas{padding:26px 0 24px}.ek-bas h1{font-size:28px}.ek-sayfa footer .sag{flex-wrap:wrap}}
+body:has(.mmenu[open]){overflow:hidden}body:has(.mmenu[open]) .wa-yuz{display:none}
+
+/* --- 28.12 düzeltmeler --- */
+/* ek sayfada madde içindeki kalın yazı satırı sütunlara bölüyordu */
+.ek-sayfa main li,.ek-sayfa .kart li{display:block;position:relative;padding-left:27px}.ek-sayfa .kart li::before{position:absolute;left:0;top:2px;margin:0}
+/* telefon çizimi dar ekranda daraltılmaz, oranı korunarak küçülür (yazılar üst üste binmesin) */
+@media (max-width:620px){.sag .tel{width:250px;height:510px;border-radius:40px}.sag .tel .ekr{font-size:12px;border-radius:32px}.sag .t1{left:0;top:24px;transform:scale(.8) rotate(-7deg);transform-origin:0 0}.sag .t2{right:0;top:0;transform:scale(.8) rotate(5deg);transform-origin:100% 0}}
+/* tablette dört kutu yerine ikişerli */
+@media (min-width:621px) and (max-width:1000px){.rozet .k{grid-template-columns:repeat(2,1fr)}}
+/* tablette üçüncü düğme logoyu sıkıştırıyordu; eklenti bağlantısı menüde duruyor */
+@media (max-width:1100px){.ust .dg>a.btn[href="#eklenti"]{display:none}}
+/* işletme simgesi oto ve klinik çiziminde sıfıra küçülüyordu (.k sınıfının iç boşluğu) */
+.tu .lg .ik{padding:0!important;margin:0;width:18px;height:18px}
+/* uzun satır telefon çiziminin kenarından taşmasın */
+.tel .ls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tel .ls span{min-width:0;overflow:hidden;letter-spacing:-.02em;gap:4px!important}
